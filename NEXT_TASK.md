@@ -1,4 +1,16 @@
-# NEXT_TASK — 2026-10-19｜FAQ 查無結果提示前端小改版
+# NEXT_TASK — 2026-12-10｜正式網站上架交付與資訊室驗收
+
+**狀態：正式網站交付包已打包驗證並上傳 Google Drive（[1999_AI智慧問答_正式交付_20261210.zip](https://drive.google.com/file/d/1Vp9O-G2yzeI1pGP_rl19Q0kzlI1iMyFp/view)，601,023 bytes），待資訊室正式主機部署及上架後確認。**
+
+- [x] 自 `main`（`f107f321466730c8eb2d0cba02294fd89fd34f7a`，執行期程式 `196be3ea8e128117935a6cebb4a8e34156092211`）驗證 `verify_hosting.py packages/hosting.zip` 與 `node --test tests/*.test.mjs`（40/40 PASS）。
+- [x] 完成正式交付包 `1999_AI智慧問答_正式交付_20261210.zip`（含 `tpctax-1999-ai-web-deploy.zip` 10 檔、`部署及驗收說明.pdf`、`manifest.csv`、`交付品質檢查報告.md`、`SHA256SUMS.txt`）並驗證外層／內層壓縮檔與雜湊一致。
+- [x] 解壓縮 `tpctax-1999-ai-web-deploy.zip` 並以本機子目錄 `/1999-ai/` HTTP Server 與 Chromium 驗證靜態資產、相對路徑與互動（未授權本機網域依預期收到 Messenger `HTTP 403` 並觸發錯誤提示）；正式庫維持 2026-12-10 核示回復後之 **644 題**定稿版。
+- [ ] **資訊室上架後確認**：於 Dialogflow CX Console → Dialogflow Messenger 加入正式上架網域（Origin）白名單；確認伺服器無尾斜線子目錄 301/302 重導向與靜態檔 MIME；依 `部署及驗收說明.pdf` 設定 CSP；於正式網址實測一般問答、娛樂稅問答、查無結果及 GA4（`G-S891SFSMBH`）即時收件。
+- [ ] 待 Leon 核准本交付紀錄工作分支（`chore/formal-it-delivery-20261210`）合併至 `main`。
+
+---
+
+## NEXT_TASK — 2026-10-19｜FAQ 查無結果提示前端小改版
 
 **狀態：程式已核准合併、GitHub Pages 已成功部署；真實網頁 Messenger 操作確認待人工完成。**
 

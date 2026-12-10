@@ -1,3 +1,19 @@
+## 2026-12-10｜正式網站上架交付打包完成（待資訊室部署與上架後驗收）
+
+**FORMAL_IT_PACKAGE_READY (601,023 bytes) / RUNTIME_CODE_UNCHANGED (`196be3ea`) / 644_FAQ_DATASTORE_VERIFIED。**
+
+- 交付來源：`taipei-tax-lab/tpctax-1999-ai-web`（`main` @ `f107f321466730c8eb2d0cba02294fd89fd34f7a`，最新網站執行程式碼 `196be3ea8e128117935a6cebb4a8e34156092211`），通過 `tools/verify_hosting.py packages/hosting.zip` PASS（12 檔、ZIP SHA-256 `ae53cbc164309fc97fcc1dad8de5899cf2109649e45004a6217489ab63a21f47`）及 `node --test tests/*.test.mjs` **40 / 40 PASS**。
+- 最終外層交付包：[1999_AI智慧問答_正式交付_20261210.zip](https://drive.google.com/file/d/1Vp9O-G2yzeI1pGP_rl19Q0kzlI1iMyFp/view)（**601,023 bytes**，SHA-256 `9652644f795ceb3bee7e3f7463f588c609a16e8b7740fa0d13500f0c2bbb1358`），上傳至 Google Drive `01_Projects/CX_QA_Framework/runs/` 並經 `rclone lsjson --hash` 核對一致；內含：
+  1. `tpctax-1999-ai-web-deploy.zip`（212,324 bytes，SHA-256 `708ecbc45498a1d45898cea2a58c5d8c521519ca45aaaa97432b750d605fe4b8`，10 檔純淨執行期檔案，與 `packages/hosting.zip` 內執行檔逐檔相符）。
+  2. `部署及驗收說明.pdf`（465,525 bytes，SHA-256 `b2c980ff202fcfc0c388b9398524bff71131c3aacb85b459778bbb6c4df29c57`，3 頁）。
+  3. `manifest.csv`（SHA-256 `3bbdc0f7d5db5d449d293ed97654147f5d3de25810728d05fce928cec212fe98`）。
+  4. `交付品質檢查報告.md`（SHA-256 `673a55ca62c1a9801ec9799835b0c7d71a8f875acac94d2d056c0634a925073d`）。
+  5. `SHA256SUMS.txt`（前 4 檔雜湊清單）。
+- 打包後驗證：外層／內層解壓縮與雜湊檢核通過；本機 HTTP 子目錄 `/1999-ai/`（`302` 重導向＋10 檔 `HEAD` 200／MIME）PASS；Chromium 實測頁面載入、相對路徑、計數器、範例按鈕及 `390×844` 無橫向溢出正常，未授權本機 `POST` 預期回傳 Messenger `HTTP 403` 並顯示錯誤面板；授權公開站 3 情境問答已於同日回復正式 `tax-1999-faq-v4` **644 題**後驗證通過。
+- 本輪未修改 GCP/CX、Messenger 網域白名單、GA4（`G-S891SFSMBH`）、前端執行程式碼或 `main`。資訊室上架後須確認：Messenger 正式網域允許清單、非根目錄無尾斜線重導向（`/1999-ai` → `/1999-ai/`）與 MIME、CSP 放行規則及正式網址三情境＋GA4 即時驗證。
+
+---
+
 ## 2026-10-19｜FAQ true-zero 前端文案已合併並發布
 
 **MERGED / GITHUB PAGES DEPLOYED — 2026-10-19 14:09 Asia/Taipei；真實 Messenger 逐題操作確認 PENDING。**

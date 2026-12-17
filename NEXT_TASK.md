@@ -1,3 +1,20 @@
+# 2026-12-17｜qaTax 上線後查詢誤入出租專區
+
+本輪優先執行此節。依 AGENTS.md 讀取文件，在此分支回填。需要登入、ADC 更新或 MFA 時立即停下等 Leon 操作，勿索取或記錄憑證。先唯讀，不停用整合、不改正式設定、不部署。
+
+- [x] Leon 的正式站截圖顯示「地價稅自用住宅用地優惠稅率怎麼申請？」收到出租專區引導回 1999 的文字。控制台 Preview 顯示 Draft，無法據此認定正式綁定。
+- [x] main 的 assets/messenger-transport.js 在 SDK 預設與請求指定 queryParams.currentPage，目標見 assets/config.js 的 faqCurrentPage。雲端瀏覽器開站遇 ERR_HTTP2_PROTOCOL_ERROR，未能重現，不能據此判定網站故障。
+- [x] 後端 docs/CX_CURRENT_PRODUCTION_ARCHITECTURE.md 記載預設為 Tax Service Router，出租首題使用 currentPlaybook。兩者均需查實際路徑，不能推定預設直接進出租。
+- [ ] 於可連線的瀏覽器比對 https://services.arpa.tpctax.dof.gov.taipei/qaTax/ 與既有 Pages 版本的 config、app、messenger-transport 及快取。先確認實際 origin、SDK、CSP，再核對 Messenger 綁定與 expectedEnvironment、Production 版本及 FAQ Flow。勿把 Preview 當證據。
+- [ ] 以新工作階段送上述地價稅題一次，記台北時間、站別、請求是否含正確 currentPage、回應狀態及實際 Flow/Page。比對同次 CX 紀錄，勿上傳原始 HAR。若誤路由即停止該站測試。未送出查載入及 SDK 事件，送出但 CX 未收到查 Messenger 欄位限制，已進 FAQ 才查 Flow 轉移與題庫。不要以文案遮蔽錯誤。
+- [ ] 另查共用整合的出租及 1999 是否用 queryParams.parameters、上傳或權杖轉送。若均無需求，建議僅接受清單且留空。currentPage 不屬此清單。不得依客戶端參數、event、payload 或 endUserMetadata 授權。參考 [Google 文件](https://docs.cloud.google.com/dialogflow/cx/docs/concept/integration/dialogflow-messenger#client-parameter-allowlist)。
+- [ ] 列出最小修正、影響與回復方式。前端問題可於分支修補及離線測試。若 Messenger 忽略指定頁，評估由 CX 明確分流，維持共用出租入口，勿直接切換全域預設。正式變更另報核。
+- [ ] 修復後驗收兩個範例、同頁連問及重開、已知零結果、出租專區正常回答。逐項回填結果與 commit，勿將模擬測試列為正式通過。
+
+本輪摘要：前端契約及參數範圍已核對，待實機與 CX 執行紀錄定位。
+
+---
+
 # NEXT_TASK — 2026-10-19｜FAQ 查無結果提示前端小改版
 
 **狀態：程式已核准合併、GitHub Pages 已成功部署；真實網頁 Messenger 操作確認待人工完成。**

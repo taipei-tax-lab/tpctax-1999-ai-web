@@ -1,3 +1,12 @@
+## 2026-12-17｜Leon 已確認 Pages 試用成功，資訊室交付包就緒
+
+驗收版本 9f10b5bfcdc1bae9b27e4195bf2c46748b7b61e3。[交付包](https://drive.google.com/file/d/1ZANRB1ZRLgGKiX_OMVYEcx0ogjW2qkej/view) 365,733 bytes，Drive 同 ID 核對 SHA-256 2e4dadce42685cc258aa7fea8160c60a1de3f6857b0f4da1020e11321c728a06。內層 tpctax-1999-ai-web-deploy.zip 共 10 檔，SHA-256 09207af2b21326144c2aa18905bc44efd61f6985c5feb9bd35154e3ff98a5a35，另附部署及驗收說明 PDF、manifest.csv 與品質檢查報告。解壓模擬 /qaTax/ 重驗 4/4 對上新 Production。未寄送、未代為上架。
+
+- [x] Pages 試用、交付包及雲端核驗。
+- [ ] 資訊室上架後核對正式網址、快取、首題五筆與出租回歸。東京專用化另案處理。
+
+## 先前紀錄
+
 ## 2026-12-17｜GitHub Pages 已發布，待 Leon 試用
 
 [新版 1999 AI](https://taipei-tax-lab.github.io/tpctax-1999-ai-web/) 已取代本機試用入口。Leon 授權前端合併 main。機關網站仍使用原東京服務，資訊室交付待核定。下方舊候選紀錄保留作歷史。

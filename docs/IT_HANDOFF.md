@@ -3,19 +3,9 @@
 交付檔：`hosting.zip`；另附 `hosting.sha256` 與 ZIP 內逐檔 `MANIFEST.json`。
 交付策略：先由專案方在 GitHub Pages 以相同 production package 完成 Messenger 真實問答 E2E；通過後，再提供資訊室已驗證 live package。
 
-## 目前契約 — 2026-10-09
+## 2026-12-17 GitHub Pages 試用
 
-本版是 `liveEnabled=true` 的 direct FAQ Flow production candidate。1999 AI
-Web 本身是服務入口，每題獨立搜尋 canonical 623 FAQ，不經 Router／Rental。
-每個 accepted text query 與 SDK defaults 固定 currentPage：
-
-`projects/serviceagent-1150909/locations/asia-northeast1/agents/799426c1-ba69-49dc-85e4-5065985706e2/flows/676409b6-b02f-4a24-9d3a-81e14cb77d4f/pages/START_PAGE`
-
-保留 `timeZone=Asia/Taipei`、Agent `799426c1-ba69-49dc-85e4-5065985706e2`、
-location `asia-northeast1` 與 integration-side Production Environment
-`a0c712e8-ab0c-4520-b100-d2abcfc85868`；不增加猜測的 Environment HTML attribute。
-正式 request 不送 currentPlaybook。後端 Flow v1 已部署，權威 handoff 位於
-`dialogflow-cx-qa-framework/docs/1999_FAQ_WEB_FLOW_HANDOFF_2026-10-09.md`。
+本次僅核准 Pages 發布，資訊室交付另待核定。專用 Agent 094d9cb5-dc6e-49cf-a377-ce42a6fbcf57（global），Messenger 綁定 Production 5f71e7c2-c752-4509-aef8-5777a6d045f6。原生 Default Start Flow v1，沿用 644 題。SDK defaults 只指定 Asia/Taipei，不傳 currentPage 或 currentPlaybook。上架時要刷新入口 HTML 及所有靜態模組，保留完整舊版以便回復。
 
 畫面只顯示最新結果；所有 text ResponseMessages／array items 按順序保留。
 既有 info cards 的原題目／完整答案／官方 URL 與 text 完整核對後，1～5 筆
@@ -25,13 +15,6 @@ Cards 非必要：已確認的逐筆 text 可保守轉換，未知格式仍呈�
 不分類或呼叫 Rental。
 沒有使用者 reset／對話概念；接受送出才清空輸入框，接受前失敗保留文字。
 Technical session recovery 內部使用，timeout 不自動 retry，晚到答案不顯示。
-
-Flow cutover 已由人工接受為 LIVE / USABLE。本輪僅更新 FAQ 結果呈現，
-新的真實 Messenger 視覺確認仍需可信任瀏覽器；Cloud proxy／CA 阻擋時
-該項保持 PENDING。GA4 receipt 為 non-blocking operational follow-up；
-不因目前 Realtime／DebugView 無法觀察而阻擋 UI deployment。
-資訊室實際 host 的驗證仍獨立，放行以 repo `NEXT_TASK.md`／
-`PAGES_DEPLOYMENT.md` 最新證據為準。
 
 ## 掛載
 

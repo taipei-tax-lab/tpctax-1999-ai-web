@@ -1,3 +1,15 @@
+# 優先任務｜1999 專用 Messenger 前端候選，待執行
+
+本輪分支 `feat/1999-dedicated-agent-20261217`，自 main 建立。[後端主計畫](https://github.com/taipei-tax-lab/dialogflow-cx-qa-framework/blob/feat/1999-dedicated-agent-20261217/docs/CX_1999_DEDICATED_AGENT.md)。以下指示只取代新分支中綁定東京共用入口及強制 currentPage 的舊要求。舊線上版保持原狀。
+
+- [ ] 先讀 AGENTS、README、PROJECT_STATE、產品與結果契約。確認新 Agent 真實 Messenger 設定與新 Production 證據。前端只在本分支實作，不改現行 Pages、正式站、出租站或 main。
+- [ ] assets/config.js 對照 SDK 片段更新 agentId、location、expectedEnvironment 等必要值，移除 faqCurrentPage。環境綁定在 Messenger 端，不猜 HTML 屬性。assets/messenger-transport.js 同步移除 SDK defaults 與 df-request-sent 的 currentPage 注入，保留時區、session 復原及每題獨立性。禁止 currentPlaybook、預熱、補送、隱性回舊站。不可用假 ID，不能以改 UI 或答案解析湊五筆。
+- [ ] 同步更新相關綁定測試、打包檢查、文件與歷史說明。保留 GA4、官方網址、結果呈現、輸入清空、手機版與無障礙。處理七天快取造成新舊模組混載，確保完整依賴鏈能更新及回復。先驗 node 測試與實際建置流程，禁止 push 觸發正式發布。
+- [ ] 以獨立測試來源或已核准本機 origin 模擬 /qaTax/，用 Chrome 與真實新 Messenger 跑主計畫全部案例。核對首次提問、同頁連問、重開、兩題各五筆、零結果、桌機及手機、GA4 送出次數，並留存指向新 Agent 的請求證據。測試流量避免污染正式統計。
+- [ ] 更新本檔與 PROJECT_STATE，提交並推送此分支，回報兩庫 SHA、試用網址與重啟方式。等 Leon 試用通過才打包。不得先 merge、公開部署或傳送檔案。若失敗保留原站，明列未驗項。
+
+---
+
 # NEXT_TASK — 2026-10-19｜FAQ 查無結果提示前端小改版
 
 **狀態：程式已核准合併、GitHub Pages 已成功部署；真實網頁 Messenger 操作確認待人工完成。**

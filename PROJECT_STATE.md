@@ -1,3 +1,9 @@
+## 2026-12-17｜GitHub Pages 已發布，待 Leon 試用
+
+[新版 1999 AI](https://taipei-tax-lab.github.io/tpctax-1999-ai-web/) 已取代本機試用入口。Leon 授權前端合併 main。機關網站仍使用原東京服務，資訊室交付待核定。下方舊候選紀錄保留作歷史。
+
+[部署 9f10b5b](https://github.com/taipei-tax-lab/tpctax-1999-ai-web/actions/runs/50086324075) 成功。首輪 ZIP 系統欄位不同，固定 Unix metadata 後 SHA-256 與 Linux 重建一致。公開網址真 Chrome 兩個 session，房屋稅、印花稅首題各五筆且十張卡符合原文與順序，信用卡零筆後地價稅五筆。Cloud Logging 4/4 新 Production。[Drive 證據](https://drive.google.com/file/d/1DjBixxmsT2u7-Hn0ohAzQVJrsKSTFkC8/view) 已回核 SHA-256 1a11ab9db399409176fcd8e7c93cce4202cc86476dad20cfe7a4acaae88de46b。本機入口查詢失敗原因未確認。
+
 ## 2026-12-17｜專用 1999 候選，尚未發布
 
 此分支新決策取代 AGENTS.md 舊版強制 currentPage 要求。serviceagent-1150909 / global / 094d9cb5-dc6e-49cf-a377-ce42a6fbcf57 / zh-tw。Console 與日誌確認 Messenger 綁 Production 5f71e7c2-c752-4509-aef8-5777a6d045f6（Default Start Flow v1），環境由整合端指定。現行兩站與 Pages 維持東京。候選已可試用，勿發布或重用現存舊 ZIP。

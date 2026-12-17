@@ -1,3 +1,7 @@
+## 2026-12-17｜GitHub Pages 已發布，待 Leon 試用
+
+[新版 1999 AI](https://taipei-tax-lab.github.io/tpctax-1999-ai-web/) 已取代本機試用入口。Leon 授權前端合併 main。機關網站仍使用原東京服務，資訊室交付待核定。下方舊候選紀錄保留作歷史。
+
 > 2026-12-17 專用候選分支以 [目前連線契約](PROJECT_STATE.md) 為準。下方東京設定屬原正式版。尚未交付上架。
 
 # tpctax-1999-ai-web

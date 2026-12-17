@@ -20,6 +20,7 @@ def make_zip(destination, payloads):
     with zipfile.ZipFile(destination, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for name, data in sorted(payloads.items()):
             entry=zipfile.ZipInfo(name, date_time=(2026,10,7,0,0,0))
+            entry.create_system=3  # Canonical Unix ZIP metadata on Windows and Linux.
             entry.compress_type=zipfile.ZIP_DEFLATED
             entry.external_attr=0o100644 << 16
             z.writestr(entry,data)

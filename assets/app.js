@@ -1,7 +1,7 @@
-import {config} from './config.js';
-import {normalizeResult, renderResult} from './result-model.js';
-import {MessengerTransport, loadMessenger} from './messenger-transport.js';
-import {createAnalytics} from './analytics.js';
+import {config} from './config.js?v=1999-20261217-1';
+import {normalizeResult, renderResult} from './result-model.js?v=1999-20261217-1';
+import {MessengerTransport, loadMessenger} from './messenger-transport.js?v=1999-20261217-1';
+import {createAnalytics} from './analytics.js?v=1999-20261217-1';
 
 const analytics = createAnalytics(config.ga4MeasurementId, window, document.body.dataset.demo !== 'true');
 

@@ -9,7 +9,7 @@ export class MessengerTransport {
       if (!this.pending || !body?.queryInput?.text) { event.preventDefault();return; }
       body.queryParams ||= {};
       delete body.queryParams.currentPlaybook;
-      body.queryParams.currentPage = config.faqCurrentPage;
+      delete body.queryParams.currentPage;
       body.queryParams.timeZone = 'Asia/Taipei';
       this.pending.sent = true;
     });
@@ -38,7 +38,7 @@ export class MessengerTransport {
     };
     this.eventRoot.addEventListener(name, handler);this.listeners.push([name, handler]);
   }
-  setDefaults() { this.messenger.setQueryParameters({timeZone: 'Asia/Taipei', currentPage: this.config.faqCurrentPage}); }
+  setDefaults() { this.messenger.setQueryParameters({timeZone: 'Asia/Taipei'}); }
   reset() {
     if (this.locked) throw new Error('busy');
     this.messenger.startNewSession({retainHistory: false});this.setDefaults();

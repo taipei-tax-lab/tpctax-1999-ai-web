@@ -40,6 +40,14 @@ def verify(archive, destination=None):
                 assert not any(re.search(p, z.read(name).decode()) for p in PATTERNS), f'Credential pattern: {name}'
         assert 'liveEnabled: true' in z.read('assets/config.js').decode(), 'Release must be live-enabled'
         assert 'data-demo' not in z.read('index.html').decode(), 'Demo entry forbidden'
+        config = z.read('assets/config.js').decode()
+        assert "agentId: '094d9cb5-dc6e-49cf-a377-ce42a6fbcf57'" in config
+        assert "location: 'global'" in config and 'faqCurrentPage' not in config
+        assert "expectedEnvironment: '5f71e7c2-c752-4509-aef8-5777a6d045f6'" in config
+        entry = z.read('index.html').decode()
+        version = re.search(r'app[.]js[?]v=([a-z0-9-]+)"', entry)[1]
+        for module in ('config', 'result-model', 'messenger-transport', 'analytics'):
+            assert f"from './{module}.js?v={version}'" in z.read('assets/app.js').decode()
         if destination:
             assert not destination.exists(), 'Extract into a new empty directory only'
             z.extractall(destination)

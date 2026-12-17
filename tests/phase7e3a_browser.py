@@ -13,8 +13,8 @@ OUT.mkdir(parents=True, exist_ok=True)
 BASE = args.base_url
 checks = []
 with sync_playwright() as p:
-    browser = p.chromium.launch(executable_path='/usr/bin/chromium', headless=True,
-                               args=['--no-sandbox', '--disable-crash-reporter'])
+    browser = p.chromium.launch(headless=True, **({'executable_path':'/usr/bin/chromium'} if Path('/usr/bin/chromium').exists() else {'channel':'chrome'}),
+                               args=['--disable-crash-reporter'])
     context = browser.new_context(viewport={'width': 1280, 'height': 1100}, reduced_motion='reduce')
     external = []
     def route(request):
@@ -35,7 +35,7 @@ with sync_playwright() as p:
     def disabled_config(r):
         r.fulfill(status=200, content_type='text/javascript',
                   body=config_source.replace('liveEnabled: true', 'liveEnabled: false'))
-    context.route('**/assets/config.js', disabled_config)
+    context.route('**/assets/config.js*', disabled_config)
     page.goto(BASE + 'index.html')
     page.get_by_role('heading', name='服務準備中').wait_for()
     assert page.locator('#submit').is_disabled()
@@ -44,7 +44,7 @@ with sync_playwright() as p:
     assert page.locator('df-messenger').count() == 0
     assert not external
     checks.append('isolated disabled-config fixture; no SDK or external traffic')
-    context.unroute('**/assets/config.js', disabled_config)
+    context.unroute('**/assets/config.js*', disabled_config)
     page.goto(BASE + 'demo.html')
     page.locator('#submit:not([disabled])').wait_for()
     assert page.locator('#status').is_hidden()
@@ -114,13 +114,12 @@ with sync_playwright() as p:
     assert page.locator('[data-faq]').is_hidden()
     assert page.locator('[data-sources] li').count() == 2
     requests = page.evaluate('demoHarness.requests')
-    current_page = 'projects/serviceagent-1150909/locations/asia-northeast1/agents/799426c1-ba69-49dc-85e4-5065985706e2/flows/676409b6-b02f-4a24-9d3a-81e14cb77d4f/pages/START_PAGE'
-    expected_params = {'currentPage': current_page, 'timeZone': 'Asia/Taipei'}
+    expected_params = {'timeZone': 'Asia/Taipei'}
     assert all(item['queryParams'] == expected_params for item in requests)
     assert len({item['session'] for item in requests}) == 1
     assert page.locator('#result-query').text_content() == '接著詢問租賃住宅'
     assert page.locator('#result').count() == 1
-    checks.append('first/second/third searches all use same FAQ currentPage; latest result replaces prior metadata with no reset/transcript')
+    checks.append('first/second/third searches all use same FAQ time-zone-only; latest result replaces prior metadata with no reset/transcript')
     page.screenshot(path=str(OUT/'desktop-generic.png'), full_page=True)
     old_session = page.evaluate('demoHarness.session')
     page.locator('#expire').click()
@@ -293,7 +292,7 @@ with sync_playwright() as p:
     assert page.evaluate('demoHarness.requests.length') == before
     checks.append('320px layout and IME Enter guard')
     # Exercise live bootstrap with a local synthetic SDK; never load Google's SDK.
-    context.route('**/assets/config.js', lambda r: r.fulfill(status=200, content_type='text/javascript',
+    context.route('**/assets/config.js*', lambda r: r.fulfill(status=200, content_type='text/javascript',
         body=Path(__file__).resolve().parents[1].joinpath('assets/config.js').read_text().replace('liveEnabled: false','liveEnabled: true')))
     # Keep idle loading paused to prove early queries queue before gtag loads.
     page.add_init_script('window.requestIdleCallback=(callback)=>{window.pendingAnalytics=callback;return 1;}')
@@ -375,8 +374,8 @@ with sync_playwright() as p:
     assert page.locator('#query').input_value() == ''
     assert page.locator('#counter').inner_text() == '0 / 1000'
     assert page.locator('#result-query').text_content() == 'third independent SDK search'
-    current_page_evidence = [{'ordinal':i+1,'session':item['session'],'queryParams':item['queryParams'],'sdkDefaults':item['sdkDefaults']} for i,item in enumerate(page.evaluate('stubRequests'))]
-    checks.append('SDK first/second/third currentPage bodies and pre-event defaults identical; no currentPlaybook or reset UI; GA counts 1/2/3 with no parameters')
+    dedicated_evidence = [{'ordinal':i+1,'session':item['session'],'queryParams':item['queryParams'],'sdkDefaults':item['sdkDefaults']} for i,item in enumerate(page.evaluate('stubRequests'))]
+    checks.append('SDK first/second/third time-zone-only bodies and pre-event defaults identical; no currentPlaybook or reset UI; GA counts 1/2/3 with no parameters')
     assert page.locator('script[src*="googletagmanager"]').count() == 0
     page.evaluate('window.pendingAnalytics()')
     page.locator('script[src*="googletagmanager"]').wait_for(state='attached')
@@ -397,6 +396,8 @@ with sync_playwright() as p:
     assert page.locator('#query').input_value() == text
     assert business_events() == []
     page.locator('#submit').click()
+    # Chrome may defer blur of the disabled submit button to the next frame.
+    page.wait_for_function('document.querySelector("#submit").disabled && document.activeElement.id !== "submit"')
     focus_before = page.evaluate('document.activeElement.id')
     assert page.locator('#query').input_value() == text
     page.evaluate('window.acceptStub()')
@@ -429,7 +430,7 @@ with sync_playwright() as p:
     assert page.locator('#status').is_hidden()
     assert business_events() == [['event','ai_query_submit']]
     assert page.evaluate('stubRequests.at(-1).queryParams') == expected_params
-    checks.append('accepted true zero remains non-empty with exact approved copy, original heading/input clear/currentPage and one parameter-free GA event')
+    checks.append('accepted true zero remains non-empty with exact approved copy, original heading/input clear/time-zone-only and one parameter-free GA event')
     # Real normalizer/renderer through accepted SDK stub: complete raw + partial parsed.
     for fragments, card, expected_zero in [([zero_old],None,True), ([rental_note],None,True),
             ([zero_old,'額外答案'],None,False), (['正常 FAQ 答案'],None,False),
@@ -472,10 +473,10 @@ with sync_playwright() as p:
     assert page.evaluate('stubRequests.at(-1).queryParams') == expected_params
     assert business_events() == [['event','ai_query_submit']]*2
     assert page.locator('#reset, .session-bar').count() == 0
-    checks.append('accepted in-flight expiry alerts without conversation-reset language; internal session recovery ignores late answer, next independent currentPage query succeeds, GA adds no recovery event')
+    checks.append('accepted in-flight expiry alerts without conversation-reset language; internal session recovery ignores late answer, next independent time-zone-only query succeeds, GA adds no recovery event')
     def short_config(r):
         r.fulfill(status=200,content_type='text/javascript',body=config_source.replace('requestTimeoutMs: 60000','requestTimeoutMs: 300'))
-    context.route('**/assets/config.js',short_config)
+    context.route('**/assets/config.js*',short_config)
     page.reload();page.locator('#submit:not([disabled])').wait_for()
     page.evaluate('stubHold=true')
     page.locator('#query').fill('accepted timeout fixture');page.locator('#submit').click();page.evaluate('window.acceptStub()')
@@ -495,8 +496,8 @@ with sync_playwright() as p:
     page.locator('#result:not([hidden])').wait_for()
     assert page.evaluate('stubRequests.at(-1).queryParams') == expected_params
     assert business_events() == [['event','ai_query_submit']]*2
-    context.unroute('**/assets/config.js',short_config)
-    checks.append('timeout keeps SDK operation locked, ignores late answer and never retries; manual new currentPage search works after settle with exactly one GA event')
+    context.unroute('**/assets/config.js*',short_config)
+    checks.append('timeout keeps SDK operation locked, ignores late answer and never retries; manual new time-zone-only search works after settle with exactly one GA event')
     # Queries continue when the GA4 script is blocked, with no storage gate.
     context.route('https://www.googletagmanager.com/gtag/js?*', lambda r:r.abort())
     page.evaluate('sessionStorage.clear()')
@@ -588,5 +589,5 @@ with sync_playwright() as p:
     # Loader failure generates a browser resource error, not an application pageerror.
     assert not external and not errors, (external, errors)
     browser.close()
-OUT.joinpath('browser_validation.json').write_text(json.dumps({'status':'PASS','checks':checks,'external_requests':external,'intercepted_analytics_loader_requests':analytics_requests,'page_errors':errors,'production_requests':0,'current_page_request_evidence':current_page_evidence},ensure_ascii=False,indent=2))
+OUT.joinpath('browser_validation.json').write_text(json.dumps({'status':'PASS','checks':checks,'external_requests':external,'intercepted_analytics_loader_requests':analytics_requests,'page_errors':errors,'production_requests':0,'dedicated_request_evidence':dedicated_evidence},ensure_ascii=False,indent=2))
 print(json.dumps({'status':'PASS','checks':len(checks),'external_requests':0,'production_requests':0}))

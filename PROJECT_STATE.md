@@ -1,3 +1,15 @@
+## 2026-12-17｜專用 1999 候選，尚未發布
+
+此分支新決策取代 AGENTS.md 舊版強制 currentPage 要求。serviceagent-1150909 / global / 094d9cb5-dc6e-49cf-a377-ce42a6fbcf57 / zh-tw。Console 與日誌確認 Messenger 綁 Production 5f71e7c2-c752-4509-aef8-5777a6d045f6（Default Start Flow v1），環境由整合端指定。現行兩站與 Pages 維持東京。候選已可試用，勿發布或重用現存舊 ZIP。
+
+入口、CSS、app.js 與四個靜態 import 共用 ?v=1999-20261217-1。後續變更需同步換版。舊 HTML 仍可能命中七天快取，上架時須刷新 HTML 與舊靜態快取，保留東京及完整舊版供回復。Chrome 七天快取試驗的五個 JS 模組網路載入數為舊頁 5、舊頁重開 0、新頁 5，讀回新 Agent。
+
+### 本機試用與 2026-12-17 證據
+
+[開啟試用](http://127.0.0.1:19990/)，按「開啟試用視窗」。後端根目錄執行 ` .venv\Scripts\python.exe -B -X utf8 -m tools.dedicated_web trial` 可重啟。啟動頁只監聽本機。獨立 Chrome 在核准 Pages 主機下以本機靜態檔預覽，只有試用頁標題加註本機試用。勿直接分享瀏覽器中的預覽路徑。未修改遠端網站。匿名 Messenger 僅允許 taipei-tax-lab.github.io 與 services.arpa.tpctax.dof.gov.taipei，限制單位為主機，無萬用字元。參數只允許清單且為空。未列名來源收到 403 與服務錯誤。
+
+[Chrome 證據](https://drive.google.com/file/d/1ufZ2wTmE2Snt-p2s_bqThbVXAs66EuuB/view)。桌機及 390px 手機模擬，真 SDK、真 Messenger，42 次請求各搜尋一次、GA4 佇列各一個 ai_query_submit，攔截 GA4 外送。首題房屋稅及印花稅各五筆。34 題既有通過組 27 題維持，R12 仍待核。年期題零至一筆，相關性不穩。正式候選上架、實機手機、GA4 收件和打包未驗。
+
 ## 2026-10-19｜FAQ true-zero 前端文案已合併並發布
 
 **MERGED / GITHUB PAGES DEPLOYED — 2026-10-19 14:09 Asia/Taipei；真實 Messenger 逐題操作確認 PENDING。**

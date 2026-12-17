@@ -122,14 +122,14 @@ function harness(timeout=100) {
     const body={queryInput:{text:{text}},queryParams:{...params}};emit('df-request-sent',{data:{requestBody:body}});requests.push(body);
     return new Promise((resolve,reject)=>{settle=resolve;fail=reject;});
   }};
-  const transport=new MessengerTransport(sdk,{faqCurrentPage:config.faqCurrentPage,requestTimeoutMs:timeout},root);
+  const transport=new MessengerTransport(sdk,{requestTimeoutMs:timeout},root);
   const answer=()=>{emit('df-response-received',raw([{text:{text:['answer']}}]));settle();};
   return {root,sdk,transport,requests,emit,answer,settle:()=>settle(),fail:()=>fail(Error('service')),get session(){return session;},get defaults(){return params;}};
 }
 const tick=()=>new Promise(resolve=>setTimeout(resolve,0));
-test('first/second/third independent queries use exact FAQ currentPage; SDK defaults never disarm', async()=>{
+test('first/second/third independent queries use only the time zone; SDK defaults never disarm', async()=>{
   const h=harness();
-  const expected={timeZone:'Asia/Taipei',currentPage:config.faqCurrentPage};
+  const expected={timeZone:'Asia/Taipei'};
   assert.deepEqual(h.defaults,expected);
   for (const query of ['first','second','third']) {
     const promise=h.transport.send(query);
@@ -149,22 +149,22 @@ test('timeout locks until SDK settles, late response ignored; no retry', async()
 });
 test('unsolicited requests blocked; expiry in-flight rejects then internally recovers', async()=>{
   const h=harness();assert.equal(h.emit('df-request-sent',{data:{requestBody:{queryInput:{text:{text:'unsolicited'}}}}}),false);
-  const promise=h.transport.send('query');h.emit('df-session-ended',{});await assert.rejects(promise,/session/);h.settle();await tick();assert.deepEqual(h.defaults,{timeZone:'Asia/Taipei',currentPage:config.faqCurrentPage});assert.equal(h.session,1);h.transport.dispose();
+  const promise=h.transport.send('query');h.emit('df-session-ended',{});await assert.rejects(promise,/session/);h.settle();await tick();assert.deepEqual(h.defaults,{timeZone:'Asia/Taipei'});assert.equal(h.session,1);h.transport.dispose();
 });
 test('SDK service error is surfaced once and no auto-retry', async()=>{
   const h=harness();const promise=h.transport.send('query');h.emit('df-messenger-error',{});h.fail();await assert.rejects(promise,/service/);await tick();assert.equal(h.requests.length,1);h.transport.dispose();
 });
-test('fixed config uses production START_PAGE with unchanged binding and GA4',()=>{
-  assert.equal(config.faqCurrentPage,'projects/serviceagent-1150909/locations/asia-northeast1/agents/799426c1-ba69-49dc-85e4-5065985706e2/flows/676409b6-b02f-4a24-9d3a-81e14cb77d4f/pages/START_PAGE');
+test('fixed config uses dedicated Production binding and GA4',()=>{
+  assert.equal('faqCurrentPage' in config,false);
   assert.equal('initialPlaybook' in config,false);
   assert.deepEqual([config.projectId,config.agentId,config.location,config.expectedEnvironment,config.languageCode,config.ga4MeasurementId],
-    ['serviceagent-1150909','799426c1-ba69-49dc-85e4-5065985706e2','asia-northeast1','a0c712e8-ab0c-4520-b100-d2abcfc85868','zh-tw','G-S891SFSMBH']);
+    ['serviceagent-1150909','094d9cb5-dc6e-49cf-a377-ce42a6fbcf57','global','5f71e7c2-c752-4509-aef8-5777a6d045f6','zh-tw','G-S891SFSMBH']);
 });
-test('request interceptor replaces stale page/playbook while preserving other parameters',async()=>{
+test('request interceptor removes stale page/playbook while preserving other parameters',async()=>{
   const h=harness();const promise=h.transport.send('query');
   const body={queryInput:{text:{text:'query'}},queryParams:{currentPage:'stale',currentPlaybook:'old',timeZone:'bad',parameters:{fixture:true}}};
   h.emit('df-request-sent',{data:{requestBody:body}});
-  assert.deepEqual(body.queryParams,{currentPage:config.faqCurrentPage,timeZone:'Asia/Taipei',parameters:{fixture:true}});
+  assert.deepEqual(body.queryParams,{timeZone:'Asia/Taipei',parameters:{fixture:true}});
   h.answer();await promise;await tick();h.transport.dispose();
 });
 for(let count=0;count<=5;count++) test(`${count} FAQ text results preserve every message/array item in order; cards are optional`,()=>{

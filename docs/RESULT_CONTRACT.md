@@ -1,3 +1,7 @@
+## 2026-12-17 專用候選分支
+
+新連線契約見 [PROJECT_STATE](../PROJECT_STATE.md)。Google SDK v1 的 global 片段省略 location，本版沿用載入器明示 global，已由網路及日誌確認。由新 Default Start Flow 原生搜尋。SDK defaults 僅設定時區，請求移除殘留頁面與 Playbook，無補送。維持下方既有題答卡片、官方來源及查無結果判斷。
+
 # 通用回答 normalized model
 
 ## FAQ true-zero display — 2026-10-19 candidate

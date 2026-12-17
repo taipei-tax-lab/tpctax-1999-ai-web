@@ -5,13 +5,43 @@
 - [x] Leon 的正式站截圖顯示「地價稅自用住宅用地優惠稅率怎麼申請？」收到出租專區引導回 1999 的文字。控制台 Preview 顯示 Draft，無法據此認定正式綁定。
 - [x] main 的 assets/messenger-transport.js 在 SDK 預設與請求指定 queryParams.currentPage，目標見 assets/config.js 的 faqCurrentPage。雲端瀏覽器開站遇 ERR_HTTP2_PROTOCOL_ERROR，未能重現，不能據此判定網站故障。
 - [x] 後端 docs/CX_CURRENT_PRODUCTION_ARCHITECTURE.md 記載預設為 Tax Service Router，出租首題使用 currentPlaybook。兩者均需查實際路徑，不能推定預設直接進出租。
-- [ ] 於可連線的瀏覽器比對 https://services.arpa.tpctax.dof.gov.taipei/qaTax/ 與既有 Pages 版本的 config、app、messenger-transport 及快取。先確認實際 origin、SDK、CSP，再核對 Messenger 綁定與 expectedEnvironment、Production 版本及 FAQ Flow。勿把 Preview 當證據。
-- [ ] 以新工作階段送上述地價稅題一次，記台北時間、站別、請求是否含正確 currentPage、回應狀態及實際 Flow/Page。比對同次 CX 紀錄，勿上傳原始 HAR。若誤路由即停止該站測試。未送出查載入及 SDK 事件，送出但 CX 未收到查 Messenger 欄位限制，已進 FAQ 才查 Flow 轉移與題庫。不要以文案遮蔽錯誤。
-- [ ] 另查共用整合的出租及 1999 是否用 queryParams.parameters、上傳或權杖轉送。若均無需求，建議僅接受清單且留空。currentPage 不屬此清單。不得依客戶端參數、event、payload 或 endUserMetadata 授權。參考 [Google 文件](https://docs.cloud.google.com/dialogflow/cx/docs/concept/integration/dialogflow-messenger#client-parameter-allowlist)。
-- [ ] 列出最小修正、影響與回復方式。前端問題可於分支修補及離線測試。若 Messenger 忽略指定頁，評估由 CX 明確分流，維持共用出租入口，勿直接切換全域預設。正式變更另報核。
+- [x] 於可連線的瀏覽器比對 https://services.arpa.tpctax.dof.gov.taipei/qaTax/ 與既有 Pages 版本的 config、app、messenger-transport 及快取。先確認實際 origin、SDK、CSP，再核對 Messenger 綁定與 expectedEnvironment、Production 版本及 FAQ Flow。勿把 Preview 當證據。
+- [x] 以新工作階段送上述地價稅題一次，記台北時間、站別、請求是否含正確 currentPage、回應狀態及實際 Flow/Page。比對同次 CX 紀錄，勿上傳原始 HAR。若誤路由即停止該站測試。未送出查載入及 SDK 事件，送出但 CX 未收到查 Messenger 欄位限制，已進 FAQ 才查 Flow 轉移與題庫。不要以文案遮蔽錯誤。
+- [x] 另查共用整合的出租及 1999 是否用 queryParams.parameters、上傳或權杖轉送。若均無需求，建議僅接受清單且留空。currentPage 不屬此清單。不得依客戶端參數、event、payload 或 endUserMetadata 授權。參考 [Google 文件](https://docs.cloud.google.com/dialogflow/cx/docs/concept/integration/dialogflow-messenger#client-parameter-allowlist)。
+- [x] 列出最小修正、影響與回復方式。前端問題可於分支修補及離線測試。若 Messenger 忽略指定頁，評估由 CX 明確分流，維持共用出租入口，勿直接切換全域預設。正式變更另報核。
 - [ ] 修復後驗收兩個範例、同頁連問及重開、已知零結果、出租專區正常回答。逐項回填結果與 commit，勿將模擬測試列為正式通過。
 
-本輪摘要：前端契約及參數範圍已核對，待實機與 CX 執行紀錄定位。
+### 排查結論（2026-12-17，臺北時間）
+
+**已重現並定位。兩站經 Messenger 進 CX 時都遺失指定入口。1999 沒有進入 FAQ，出租首題也失去直達保證。** 尚未修復或部署。前端基準 `d01102e`，後端 `dialogflow-cx-qa-framework` 最新工作分支 `chore/1999-faq-update-20261210` @ `310e7e2`，核對 STATE、TASKS、`docs/CX_CURRENT_PRODUCTION_ARCHITECTURE.md` 與 production baseline。12/10 題庫基準為 644 題，本輪未重盤。
+
+#### 瀏覽器、請求與執行證據
+
+- 獨立 Chrome 開啟 [qaTax](https://services.arpa.tpctax.dof.gov.taipei/qaTax/) 與 [Pages](https://taipei-tax-lab.github.io/tpctax-1999-ai-web/)，origin 分別為 https://services.arpa.tpctax.dof.gov.taipei 與 https://taipei-tax-lab.github.io。兩站 HTTP 200，SHA-256 前 16 碼相同，config.js `a8565b72d45200a0`、app.js `0e6c7f382a355239`、messenger-transport.js `c8b91ac9f5f5e6f1`，三檔也與分支一致。max-age 分別 604800、600 秒。兩站 gstatic prod/v1/df-messenger.js `c4fea5a7f0e0769c`，no-cache、must-revalidate，sendQuery 可用。qaTax CSP 放行 www.gstatic.com 和 dialogflow.cloud.google.com，部分 fonts.gstatic.com 字型失敗，未阻止問答。Pages 只比對載入。
+- 以下兩筆網站測試各用全新工作階段，Chrome Network POST 與 Cloud Logging `dialogflow-runtime.googleapis.com/requests` 以相同 session 配對。兩站實際 labels 均為東京 Agent `799426c1-ba69-49dc-85e4-5065985706e2`、Production `a0c712e8-ab0c-4520-b100-d2abcfc85868`，符合 expectedEnvironment。以執行紀錄確認有效綁定，未讀私人整合設定畫面。Environment GET 200 確認 FAQ v1、Tax Service Router v1、Rental v3、Tool v1。Router v1 GET 只參照 Rental，無 FAQ Flow，指示對其他業務說明未提供服務。
+- **17:39:49.609 qaTax，失敗。** 指定地價稅題一次。瀏覽器帶 `currentPage=…/flows/676409b6-b02f-4a24-9d3a-81e14cb77d4f/pages/START_PAGE`，HTTP 200。17:39:50.094 CX 收到 timeZone、channel、sessionTtl，parameters 空，沒有 currentPage。traceBlocks 只有 Tax Service Router，無 Flow/Page，也沒有轉入 Rental。畫面說明僅服務出租，建議洽官網或電話。立即停止本站。responseId `675a3285-d9e2-41ba-a597-de5b2c9586eb`。
+- **17:41:33.622 [出租正式站](https://services.arpa.tpctax.dof.gov.taipei/rentaltax/)，直達失敗。** 點「出租房屋租稅優惠」，POST 帶 `currentPlaybook=…/playbooks/7861bc8f-d2fb-43d3-8ca1-651415eb4205` 和 8 個參數，HTTP 200。17:41:34.020 CX 保留 8 個參數，沒有 currentPlaybook。軌跡為 Tax Service Router → Rental Tax Guide，回應請選四類出租情境。單題追問合理，不能保證模糊題、年期或連問。未再送題。responseId `ba5bba50-4eee-4248-92ea-a0ac0534b9c6`。
+- **17:42:34.165 獨立對照，成功。** ADC 直接呼叫同一 Production detectIntent 一次，使用同一地價稅題、語言、時區、channel、TTL 及指定頁。CX request log 明確保留 currentPage，HTTP 200，1999 FAQ Semantic Search / Start Page，首筆「地價稅按自用住宅用地優惠稅率課稅有那些條件？如何申請？」。排除日誌一律省略、該題無資料或指定頁失效。responseId `8c9fab85-f550-4da9-a153-a70838fd51a1`。三筆僅留摘要，無 HAR、權杖或民眾內容。
+- 同環境近 30 天 DF_MESSENGER、dfMessenger- 工作階段，最近有 currentPage 為 12/11 14:13:44，currentPlaybook 為 12/15 15:55:31。這是可見樣本時間，無法推定精確切換日。**現象符合 Messenger 對 QueryParameters 的欄位過濾**，尚無證據指向特定 Google CX 發布日或人工設定變更。[12/14 公告](https://docs.cloud.google.com/dialogflow/docs/release-notes#December_14_2026) 相關限制寫的是 ES，不能套用為 CX 公告。[CX 網站允許清單](https://docs.cloud.google.com/dialogflow/cx/docs/concept/integration/dialogflow-messenger#client-parameter-allowlist) 只管 queryParams.parameters，加入兩個同名鍵無法恢復頂層路由語意。
+
+#### 最小修復提案與已驗證範圍
+
+1. 先向 Google 確認 CX Messenger 是否能恢復正式支援兩個欄位，提供以上時間與 responseId。若可恢復，沿用原契約並重驗。現階段不改文案、題庫或全域預設，也不以重送掩蓋失敗。
+2. 若需自行修復，建議另核准隔離環境試作。1999 每題附 `queryParams.parameters.service_entry=faq1999`，CX 在共用入口以明確條件分流，將同一輪原文送至 FAQ，逐題清除前題狀態。出租可沿用原有 runtime_entry_section 等資訊識別入口，首題交 Rental、後續保留對話，未知來源維持原 Router。不可只靠提示詞猜測。須先證明目前 Playbook 入口可在回答前確定分流且不吞首題，若做不到，另報核隔離入口設計。前端單改無法使 v1 新增 FAQ 路徑。
+3. 1999 實送無 parameters，兩站未見檔案上傳或權杖轉送。**共用清單不可直接留空**。出租實送 `runtime_current_date`、`runtime_entry_section`、`runtime_house_tax_context_version`、`runtime_house_tax_current_period`、`runtime_house_tax_may_bill_period`、`runtime_house_tax_explicit_date_status`、`runtime_house_tax_explicit_date`、`runtime_house_tax_explicit_period`。若採新方案，核對其他共用端後才另核准允許必要鍵及 service_entry。所有客戶端欄位僅供服務選擇，不得用於授權。
+4. 本機分支 `node --test tests/*.test.mjs` 40/40 通過。Chrome 以記憶體暫加入口參數，真實 SDK、攔截 Messenger 並回模擬資料，兩次開頁各連問地價稅、房屋稅、信用卡，6/6 POST 留有識別值及指定頁。**僅證明 SDK 可送，未驗證新鍵被正式接受或 CX 新分流**。未提交無後端支持的執行碼。
+5. 影響涵蓋共用入口，正式變更須 Leon 另核准。變更前保存整合設定、版本與靜態檔，驗證舊快取並存。若吞題、跨站或出租退化，回復前端基準、原整合清單與上述四個版本，重驗兩站。回復只回到本次故障基準，無法撤回 Google 端行為。
+
+#### 修復後正式驗收（尚未部署，以下均待驗）
+
+- [ ] 地價稅範例直達 FAQ 並顯示正確答案，現況失敗。
+- [ ] 房屋稅自住住家用範例正確命中。
+- [ ] 同頁連問逐題獨立，結果替換且不重送。
+- [ ] 重開首題仍正確，原始問題不遺失。
+- [ ] 「信用卡」確認真零結果及出租連結。
+- [ ] 出租直達、模糊首題、房屋稅年期及後續對話均正確，依 CX 軌跡核對。
+
+本輪摘要：已定位共用入口欄位遺失，完成正式對照與前端送出可行性測試。未變更正式設定、IAM、CX、Messenger、Production 或部署。此節所在提交即診斷紀錄，無修復發布 commit。
 
 ---
 
